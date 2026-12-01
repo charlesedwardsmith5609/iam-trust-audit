@@ -62,9 +62,13 @@ Definitions:
 
 Findings print the severity, rule id, file name (quoted, with the Terraform resource in parentheses for `.tf`), statement index, and a fix hint. The report never prints the policy body. For `IAM-UNPARSED` the statement index is 0 and the fix hint names the line.
 
+## Dependabot
+
+`.github/dependabot.yml` checks the `gomod` and `github-actions` ecosystems weekly with a 7-day cooldown. The module has no dependencies, so only the Actions updates have anything to act on.
+
 ## Checks and review scripts
 
-`bash scripts/check.sh` runs the misbehavior and assertion heuristics, then gofmt, go vet, govulncheck and `go test -race -count=1`, and prints `CHECK PASSED` or `CHECK FAILED`. CI runs the same script.
+`bash scripts/check.sh` runs the misbehavior and assertion heuristics, then gofmt, go vet, govulncheck and `go test -race -count=1`, and prints `CHECK PASSED` or `CHECK FAILED`. CI runs the same script on every push and pull request with `permissions: contents: read`, using action versions pinned to commit SHAs.
 
 `scripts/plan-review.sh` and `scripts/cross-review.sh` (PowerShell: `scripts/cross-review.ps1`) send a plan or a diff to a different AI provider for review. Before anything is sent, the request is scanned with gitleaks; if gitleaks is missing, finds a match, or fails, nothing is sent and the script exits non-zero (fails closed). `cross-review.sh` also never sends files whose names match its secret-file deny list (such as `.env*` and `*.pem`). Saved reviews go to `.reviews/`, which is git-ignored.
 
